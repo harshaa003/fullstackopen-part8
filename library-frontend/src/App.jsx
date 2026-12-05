@@ -40,7 +40,7 @@ const App = () => {
           <>
             <button onClick={() => setPage('add')}>add book</button>
             <button onClick={() => setPage('recommendations')}>
-              recommendations
+              recommend
             </button>
             <button onClick={logout}>logout</button>
             <span> {user.username} logged in</span>
@@ -49,7 +49,6 @@ const App = () => {
       </div>
 
       <Authors show={page === 'authors'} user={user} />
-
       <Books show={page === 'books'} />
 
       {user && <NewBook show={page === 'add'} />}

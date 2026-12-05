@@ -14,10 +14,12 @@ const LOGIN = gql`
 const Login = ({ setUser }) => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
   const [login, result] = useMutation(LOGIN)
 
   const submit = async (event) => {
     event.preventDefault()
+    setErrorMessage('')
 
     try {
       const response = await login({
@@ -30,18 +32,19 @@ const Login = ({ setUser }) => {
       localStorage.setItem('library-user-username', username)
 
       setUser({ username })
-
       setUsername('')
       setPassword('')
     } catch (error) {
       console.error('Login failed:', error)
-      alert('Login failed. Check your username and password.')
+      setErrorMessage('Login failed. Check your username and password.')
     }
   }
 
   return (
     <div>
       <h2>login</h2>
+
+      {errorMessage && <p>{errorMessage}</p>}
 
       <form onSubmit={submit}>
         <div>

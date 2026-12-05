@@ -39,6 +39,14 @@ const ALL_BOOKS = gql`
   }
 `
 
+const ALL_BOOK_GENRES = gql`
+  query {
+    allBooks {
+      genres
+    }
+  }
+`
+
 const ALL_AUTHORS = gql`
   query {
     allAuthors {
@@ -60,6 +68,7 @@ const NewBook = (props) => {
   const [addBook] = useMutation(ADD_BOOK, {
     refetchQueries: [
       { query: ALL_BOOKS },
+      { query: ALL_BOOK_GENRES },
       { query: ALL_AUTHORS },
     ],
   })
@@ -152,7 +161,7 @@ const NewBook = (props) => {
           <p>genres: {genres.join(', ')}</p>
         </div>
 
-        <button type="submit">add book</button>
+        <button type="submit">create book</button>
       </form>
     </div>
   )

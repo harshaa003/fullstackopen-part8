@@ -100,6 +100,7 @@ const Authors = (props) => {
               <label>
                 name
                 <select
+                  name="name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                 >
