@@ -1,3 +1,4 @@
+
 import { gql } from '@apollo/client'
 import { useMutation, useQuery } from '@apollo/client/react'
 import { useState } from 'react'
@@ -64,6 +65,7 @@ const Authors = (props) => {
       setBorn('')
     } catch (error) {
       console.log(error)
+      alert('Could not update author. Please check your login.')
     }
   }
 
@@ -89,40 +91,44 @@ const Authors = (props) => {
         </tbody>
       </table>
 
-      <h3>Set birthyear</h3>
+      {props.user && (
+        <>
+          <h3>Set birthyear</h3>
 
-      <form onSubmit={submit}>
-        <div>
-          <label>
-            name
-            <select
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            >
-              <option value="">select author</option>
+          <form onSubmit={submit}>
+            <div>
+              <label>
+                name
+                <select
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                >
+                  <option value="">select author</option>
 
-              {authors.map((author) => (
-                <option key={author.name} value={author.name}>
-                  {author.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+                  {authors.map((author) => (
+                    <option key={author.name} value={author.name}>
+                      {author.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
-        <div>
-          <label>
-            born
-            <input
-              type="number"
-              value={born}
-              onChange={(event) => setBorn(event.target.value)}
-            />
-          </label>
-        </div>
+            <div>
+              <label>
+                born
+                <input
+                  type="number"
+                  value={born}
+                  onChange={(event) => setBorn(event.target.value)}
+                />
+              </label>
+            </div>
 
-        <button type="submit">update author</button>
-      </form>
+            <button type="submit">update author</button>
+          </form>
+        </>
+      )}
     </div>
   )
 }

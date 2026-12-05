@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { gql } from '@apollo/client'
 import { useMutation } from '@apollo/client/react'
@@ -16,7 +17,9 @@ const ADD_BOOK = gql`
       genres: $genres
     ) {
       title
-      author
+      author {
+        name
+      }
       published
       genres
     }
@@ -27,7 +30,9 @@ const ALL_BOOKS = gql`
   query {
     allBooks {
       title
-      author
+      author {
+        name
+      }
       published
       genres
     }
@@ -83,6 +88,7 @@ const NewBook = (props) => {
       setGenres([])
     } catch (error) {
       console.log(error)
+      alert('Could not add book. Please check your login.')
     }
   }
 
