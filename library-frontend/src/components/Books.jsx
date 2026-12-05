@@ -1,7 +1,6 @@
 
 import { gql } from '@apollo/client'
 import { useQuery } from '@apollo/client/react'
-import { useState } from 'react'
 
 const ALL_BOOKS = gql`
   query AllBooks($genre: String) {
@@ -25,14 +24,8 @@ const ALL_BOOK_GENRES = gql`
 `
 
 const Books = (props) => {
-  const [selectedGenre, setSelectedGenre] = useState(null)
+  const result = useQuery(ALL_BOOKS)
 
-  // Get books matching the selected genre from the backend
-  const result = useQuery(ALL_BOOKS, {
-    variables: { genre: selectedGenre },
-  })
-
-  // Get all books separately to display all available genre buttons
   const genreResult = useQuery(ALL_BOOK_GENRES)
 
   if (!props.show) return null
@@ -57,6 +50,16 @@ const Books = (props) => {
     ),
   ]
 
+  // Fetch fresh books whenever a genre button is pressed
+  const selectGenre = async (genre) => {
+    try {
+      await result.refetch({ genre })
+      await genreResult.refetch()
+    } catch (error) {
+      console.error('Could not refresh books:', error)
+    }
+  }
+
   return (
     <div>
       <h2>books</h2>
@@ -80,14 +83,14 @@ const Books = (props) => {
       </table>
 
       <div>
-        <button onClick={() => setSelectedGenre(null)}>
+        <button onClick={() => selectGenre(null)}>
           all genres
         </button>
 
         {genres.map(genre => (
           <button
             key={genre}
-            onClick={() => setSelectedGenre(genre)}
+            onClick={() => selectGenre(genre)}
           >
             {genre}
           </button>
