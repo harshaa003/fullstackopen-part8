@@ -4,8 +4,8 @@ import { useQuery } from '@apollo/client/react'
 import { useState } from 'react'
 
 const ALL_BOOKS = gql`
-  query {
-    allBooks {
+  query AllBooks($genre: String) {
+    allBooks(genre: $genre) {
       title
       author {
         name
@@ -16,24 +16,46 @@ const ALL_BOOKS = gql`
   }
 `
 
+const ALL_BOOK_GENRES = gql`
+  query {
+    allBooks {
+      genres
+    }
+  }
+`
+
 const Books = (props) => {
   const [selectedGenre, setSelectedGenre] = useState(null)
 
-  const result = useQuery(ALL_BOOKS)
+  // Get books matching the selected genre from the backend
+  const result = useQuery(ALL_BOOKS, {
+    variables: { genre: selectedGenre },
+  })
+
+  // Get all books separately to display all available genre buttons
+  const genreResult = useQuery(ALL_BOOK_GENRES)
 
   if (!props.show) return null
-  if (result.loading) return <div>loading...</div>
-  if (result.error) return <div>Error: {result.error.message}</div>
+
+  if (result.loading || genreResult.loading) {
+    return <div>loading...</div>
+  }
+
+  if (result.error) {
+    return <div>Error: {result.error.message}</div>
+  }
+
+  if (genreResult.error) {
+    return <div>Error: {genreResult.error.message}</div>
+  }
 
   const books = result.data.allBooks
 
-  // Get all unique genres from the books
-  const genres = [...new Set(books.flatMap(book => book.genres))]
-
-  // Show all books or only books matching the selected genre
-  const filteredBooks = selectedGenre
-    ? books.filter(book => book.genres.includes(selectedGenre))
-    : books
+  const genres = [
+    ...new Set(
+      genreResult.data.allBooks.flatMap(book => book.genres)
+    ),
+  ]
 
   return (
     <div>
@@ -47,7 +69,7 @@ const Books = (props) => {
             <th>published</th>
           </tr>
 
-          {filteredBooks.map((book) => (
+          {books.map(book => (
             <tr key={book.title}>
               <td>{book.title}</td>
               <td>{book.author.name}</td>
