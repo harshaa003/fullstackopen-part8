@@ -1,12 +1,14 @@
+
 name: E2E tests (library)
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
+
 jobs:
   e2e-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
