@@ -1,54 +1,97 @@
+
 require('dotenv').config()
 
 const mongoose = require('mongoose')
 const jwt = require('jsonwebtoken')
+const http = require('http')
+const express = require('express')
+const cors = require('cors')
+
 const { ApolloServer } = require('@apollo/server')
-const { startStandaloneServer } = require('@apollo/server/standalone')
+const { expressMiddleware } = require('@as-integrations/express5')
+const { makeExecutableSchema } = require('@graphql-tools/schema')
+const { WebSocketServer } = require('ws')
+const { useServer } = require('graphql-ws/use/ws')
 
 const User = require('./models/user')
+const createLoaders = require('./loaders')
 const typeDefs = require('./schema')
 const resolvers = require('./resolvers')
 
 const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-change-me'
+
+const getCurrentUser = async (auth) => {
+  if (!auth || !auth.toLowerCase().startsWith('bearer ')) {
+    return null
+  }
+
+  try {
+    const decodedToken = jwt.verify(auth.substring(7), JWT_SECRET)
+
+    if (!decodedToken.id) {
+      return null
+    }
+
+    const currentUser = await User.findById(decodedToken.id)
+
+    return currentUser || null
+  } catch (error) {
+    console.log('Authentication failed:', error.message)
+    return null
+  }
+}
 
 const start = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI)
     console.log('Connected to MongoDB')
 
-    const server = new ApolloServer({
+    const schema = makeExecutableSchema({
       typeDefs,
       resolvers,
     })
 
-    const { url } = await startStandaloneServer(server, {
-      listen: { port: 4000 },
+    const server = new ApolloServer({ schema })
+    await server.start()
 
-      context: async ({ req }) => {
-        const auth = req.headers.authorization
+    const app = express()
 
-        if (!auth || !auth.toLowerCase().startsWith('bearer ')) {
-          return { currentUser: null }
-        }
+    app.use(
+      '/graphql',
+      cors(),
+      express.json(),
+      expressMiddleware(server, {
+        context: async ({ req }) => ({
+          currentUser: await getCurrentUser(req.headers.authorization),
+          loaders: createLoaders(),
+        }),
+      })
+    )
 
-        try {
-          const decodedToken = jwt.verify(auth.substring(7), JWT_SECRET)
+    const httpServer = http.createServer(app)
 
-          if (!decodedToken.id) {
-            return { currentUser: null }
-          }
-
-          const currentUser = await User.findById(decodedToken.id)
-
-          return { currentUser: currentUser || null }
-        } catch (error) {
-          console.log('Authentication failed:', error.message)
-          return { currentUser: null }
-        }
-      },
+    const wsServer = new WebSocketServer({
+      server: httpServer,
+      path: '/graphql',
     })
 
-    console.log(`Server ready at ${url}`)
+    useServer(
+      {
+        schema,
+        context: async (ctx) => ({
+          currentUser: await getCurrentUser(
+            ctx.connectionParams?.authorization
+          ),
+          loaders: createLoaders(),
+        }),
+      },
+      wsServer
+    )
+
+    httpServer.listen(4000, () => {
+      console.log('Server ready at http://localhost:4000/graphql')
+      console.log('WebSocket subscriptions ready at ws://localhost:4000/graphql')
+    })
   } catch (error) {
     console.error('Error starting server:', error)
   }

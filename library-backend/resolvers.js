@@ -1,9 +1,12 @@
+
 const { GraphQLError } = require('graphql')
 const jwt = require('jsonwebtoken')
 
 const Book = require('./models/book')
 const Author = require('./models/author')
 const User = require('./models/user')
+
+const { pubsub, BOOK_ADDED } = require('./pubsub')
 
 const JWT_SECRET = process.env.JWT_SECRET || 'development-secret-change-me'
 const LOGIN_PASSWORD = 'secret'
@@ -40,8 +43,14 @@ const resolvers = {
   },
 
   Author: {
-    bookCount: async (root) => {
-      return Book.countDocuments({ author: root._id })
+  bookCount: (root, args, context) => {
+    return context.loaders.bookCountLoader.load(root._id)
+  },
+},
+
+  Subscription: {
+    bookAdded: {
+      subscribe: () => pubsub.asyncIterableIterator([BOOK_ADDED]),
     },
   },
 
@@ -95,7 +104,6 @@ const resolvers = {
       }
 
       try {
-        // Check whether a book with this title already exists
         const existingBook = await Book.findOne({ title: args.title })
 
         if (existingBook) {
@@ -119,7 +127,14 @@ const resolvers = {
         })
 
         await book.save()
-        return await book.populate('author')
+
+        const populatedBook = await book.populate('author')
+
+        await pubsub.publish(BOOK_ADDED, {
+          bookAdded: populatedBook,
+        })
+
+        return populatedBook
       } catch (error) {
         if (error instanceof GraphQLError) {
           throw error

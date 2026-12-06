@@ -1,7 +1,10 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { gql } from '@apollo/client'
-import { useQuery } from '@apollo/client/react'
+import {
+  useQuery,
+  useSubscription,
+} from '@apollo/client/react'
 
 const ALL_BOOKS = gql`
   query AllBooks($genre: String) {
@@ -24,11 +27,40 @@ const ALL_BOOK_GENRES = gql`
   }
 `
 
+const BOOK_ADDED = gql`
+  subscription {
+    bookAdded {
+      title
+      published
+      author {
+        name
+      }
+      genres
+    }
+  }
+`
+
 const Books = (props) => {
   const [selectedGenre, setSelectedGenre] = useState(null)
+  const [notification, setNotification] = useState('')
 
   const result = useQuery(ALL_BOOKS)
   const genreResult = useQuery(ALL_BOOK_GENRES)
+
+  const subscriptionResult = useSubscription(BOOK_ADDED)
+
+  useEffect(() => {
+    if (subscriptionResult.data) {
+      const book = subscriptionResult.data.bookAdded
+
+      setNotification(
+        `New book added: ${book.title} by ${book.author.name}`
+      )
+
+      result.refetch()
+      genreResult.refetch()
+    }
+  }, [subscriptionResult.data])
 
   if (!props.show) return null
 
@@ -65,6 +97,21 @@ const Books = (props) => {
   return (
     <div>
       <h2>books</h2>
+
+      {notification && (
+        <div>
+          <p>{notification}</p>
+          <button onClick={() => setNotification('')}>
+            dismiss
+          </button>
+        </div>
+      )}
+
+      {subscriptionResult.error && (
+        <p>
+          Subscription error: {subscriptionResult.error.message}
+        </p>
+      )}
 
       {selectedGenre && (
         <p>

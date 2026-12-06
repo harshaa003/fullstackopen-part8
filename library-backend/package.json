@@ -12,9 +12,18 @@
   "license": "ISC",
   "dependencies": {
     "@apollo/server": "^5.5.0",
+    "@as-integrations/express5": "^1.1.2",
+    "@graphql-tools/schema": "^11.0.10",
+    "body-parser": "^2.4.0",
+    "cors": "^2.8.6",
+    "dataloader": "^2.2.3",
     "dotenv": "^18.0.5",
+    "express": "^5.3.0",
     "graphql": "^16.13.2",
+    "graphql-subscriptions": "^3.1.0",
+    "graphql-ws": "^6.4.3",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.10.3"
+    "mongoose": "^9.10.3",
+    "ws": "^8.23.1"
   }
 }

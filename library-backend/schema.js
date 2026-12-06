@@ -1,3 +1,4 @@
+
 const typeDefs = `
   type Book {
     title: String!
@@ -53,6 +54,10 @@ const typeDefs = `
     ): Token
 
     _resetDatabase: Boolean
+  }
+
+  type Subscription {
+    bookAdded: Book!
   }
 `
 
