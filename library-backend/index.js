@@ -55,6 +55,9 @@ const start = async () => {
     await server.start()
 
     const app = express()
+    app.get('/', (req, res) => {
+  res.status(200).send('Library backend is running')
+})
 
     app.use(
       '/graphql',
