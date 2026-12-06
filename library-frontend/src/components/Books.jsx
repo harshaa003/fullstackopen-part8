@@ -51,11 +51,7 @@ const Books = (props) => {
 
   useEffect(() => {
     if (subscriptionResult.data) {
-      const book = subscriptionResult.data.bookAdded
-
-      setNotification(
-        `New book added: ${book.title} by ${book.author.name}`
-      )
+      setNotification('A new book was added.')
 
       result.refetch()
       genreResult.refetch()
